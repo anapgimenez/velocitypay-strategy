@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VelocityPay · Account Strategy · Yuno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --yuno-blue: #3B3FE4;
+  --yuno-blue-light: #6366f1;
+  --yuno-navy: #0a0e1a;
+  --yuno-navy-mid: #111827;
+  --yuno-navy-card: #161d2e;
+  --yuno-border: rgba(99,102,241,0.15);
+  --yuno-border-bright: rgba(99,102,241,0.4);
+  --text-primary: #f0f2ff;
+  --text-secondary: #8892b0;
+  --text-muted: #4a5568;
+  --accent-green: #10d9a0;
+  --accent-red: #ff4757;
+  --accent-amber: #ffa726;
+  --accent-violet: #a78bfa;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--yuno-navy);
+  color: var(--text-primary);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--yuno-navy); }
+::-webkit-scrollbar-thumb { background: var(--yuno-blue); border-radius: 2px; }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 20px 48px;
+  background: rgba(10,14,26,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--yuno-border);
+}
+
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #fff;
+}
+.nav-logo span { color: var(--yuno-blue-light); }
+
+.nav-links {
+  display: flex; gap: 32px; list-style: none;
+}
+.nav-links a {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text-primary); }
+
+.nav-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  padding: 6px 12px;
+  border: 1px solid var(--accent-red);
+  color: var(--accent-red);
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 0 48px 72px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background: 
+    radial-gradient(ellipse 80% 60% at 60% 30%, rgba(59,63,228,0.25) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 20% 70%, rgba(167,139,250,0.1) 0%, transparent 60%),
+    var(--yuno-navy);
+}
+
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image: 
+    linear-gradient(rgba(99,102,241,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,102,241,0.06) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, black 30%, transparent 80%);
+}
+
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--yuno-blue-light);
+  margin-bottom: 24px;
+  position: relative;
+  display: flex; align-items: center; gap: 12px;
+}
+.hero-eyebrow::before {
+  content: '';
+  display: block; width: 32px; height: 1px;
+  background: var(--yuno-blue-light);
+}
+
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(52px, 7vw, 96px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  position: relative;
+  margin-bottom: 32px;
+}
+.hero-title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--yuno-blue-light);
+}
+
+.hero-subtitle {
+  font-size: 16px;
+  color: var(--text-secondary);
+  max-width: 480px;
+  margin-bottom: 48px;
+  position: relative;
+}
+
+.hero-stats {
+  display: flex; gap: 48px; position: relative;
+  padding-top: 48px;
+  border-top: 1px solid var(--yuno-border);
+}
+.hero-stat-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.hero-stat-val.red { color: var(--accent-red); }
+.hero-stat-val.green { color: var(--accent-green); }
+.hero-stat-val.amber { color: var(--accent-amber); }
+.hero-stat-lbl {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.hero-scroll {
+  position: absolute; right: 48px; bottom: 72px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  writing-mode: vertical-rl;
+  display: flex; align-items: center; gap: 12px;
+}
+.hero-scroll::after {
+  content: '';
+  display: block; width: 1px; height: 60px;
+  background: linear-gradient(to bottom, var(--text-muted), transparent);
+}
+
+/* ─── SECTIONS ─── */
+section {
+  padding: 120px 48px;
+  position: relative;
+}
+
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--yuno-blue-light);
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 12px;
+}
+.section-label::before {
+  content: '';
+  display: block; width: 24px; height: 1px;
+  background: var(--yuno-blue-light);
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  margin-bottom: 16px;
+}
+
+.section-desc {
+  color: var(--text-secondary);
+  max-width: 540px;
+  margin-bottom: 72px;
+  font-size: 15px;
+}
+
+/* ─── DIVIDER ─── */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--yuno-border-bright), transparent);
+  margin: 0 48px;
+}
+
+/* ─── CARDS ─── */
+.cards-4 {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+  background: var(--yuno-border);
+  border: 1px solid var(--yuno-border);
+  border-radius: 12px; overflow: hidden;
+}
+.card {
+  background: var(--yuno-navy-card);
+  padding: 32px 28px;
+  transition: background 0.2s;
+}
+.card:hover { background: #1a2235; }
+.card-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+.card-icon.blue { background: rgba(99,102,241,0.15); }
+.card-icon.green { background: rgba(16,217,160,0.12); }
+.card-icon.red { background: rgba(255,71,87,0.12); }
+.card-icon.amber { background: rgba(255,167,38,0.12); }
+.card-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.card-num.blue { color: var(--yuno-blue-light); }
+.card-num.green { color: var(--accent-green); }
+.card-num.red { color: var(--accent-red); }
+.card-num.amber { color: var(--accent-amber); }
+.card-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+.card-body { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* ─── TABLE ─── */
+.tbl-wrap {
+  border: 1px solid var(--yuno-border);
+  border-radius: 12px; overflow: hidden;
+  margin-bottom: 32px;
+}
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: rgba(99,102,241,0.08); }
+th {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 14px 20px;
+  text-align: left;
+  border-bottom: 1px solid var(--yuno-border);
+}
+td {
+  padding: 14px 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid rgba(99,102,241,0.07);
+}
+td:first-child { color: var(--text-primary); font-weight: 500; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(99,102,241,0.04); }
+.tag {
+  display: inline-block;
+  padding: 3px 8px; border-radius: 4px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.05em;
+  font-weight: 500;
+}
+.tag-green { background: rgba(16,217,160,0.12); color: var(--accent-green); }
+.tag-red { background: rgba(255,71,87,0.12); color: var(--accent-red); }
+.tag-amber { background: rgba(255,167,38,0.12); color: var(--accent-amber); }
+.tag-blue { background: rgba(99,102,241,0.15); color: var(--yuno-blue-light); }
+
+/* ─── ALERT BOX ─── */
+.alert {
+  border-radius: 10px; padding: 24px 28px;
+  margin: 32px 0;
+  border-left: 3px solid;
+}
+.alert-red { background: rgba(255,71,87,0.06); border-color: var(--accent-red); }
+.alert-green { background: rgba(16,217,160,0.06); border-color: var(--accent-green); }
+.alert-amber { background: rgba(255,167,38,0.06); border-color: var(--accent-amber); }
+.alert-blue { background: rgba(99,102,241,0.08); border-color: var(--yuno-blue-light); }
+.alert-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.alert-red .alert-title { color: var(--accent-red); }
+.alert-green .alert-title { color: var(--accent-green); }
+.alert-amber .alert-title { color: var(--accent-amber); }
+.alert-blue .alert-title { color: var(--yuno-blue-light); }
+.alert p { font-size: 13px; color: var(--text-secondary); }
+
+/* ─── TWO COL ─── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 48px 0; }
+.two-col-block {
+  background: var(--yuno-navy-card);
+  border: 1px solid var(--yuno-border);
+  border-radius: 10px; padding: 32px;
+}
+.two-col-block h4 {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.two-col-block ul { list-style: none; }
+.two-col-block ul li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--yuno-border);
+  font-size: 13px; color: var(--text-secondary);
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 12px;
+}
+.two-col-block ul li:last-child { border-bottom: none; }
+.two-col-block ul li strong { color: var(--text-primary); font-weight: 500; }
+
+/* ─── SCENARIO CARDS ─── */
+.scenarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 48px 0; }
+.scenario-card {
+  border-radius: 12px; padding: 32px 28px;
+  border: 1px solid var(--yuno-border);
+  position: relative; overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.scenario-card:hover { transform: translateY(-4px); }
+.scenario-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.sc-conservative { background: rgba(255,71,87,0.04); }
+.sc-conservative::before { background: var(--accent-red); }
+.sc-conservative:hover { border-color: rgba(255,71,87,0.3); }
+.sc-base { background: rgba(99,102,241,0.06); border-color: rgba(99,102,241,0.25); }
+.sc-base::before { background: var(--yuno-blue-light); }
+.sc-base:hover { border-color: rgba(99,102,241,0.5); }
+.sc-aggressive { background: rgba(16,217,160,0.04); }
+.sc-aggressive::before { background: var(--accent-green); }
+.sc-aggressive:hover { border-color: rgba(16,217,160,0.3); }
+.sc-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.12em;
+  text-transform: uppercase; margin-bottom: 20px;
+  display: inline-block;
+}
+.sc-conservative .sc-tag { color: var(--accent-red); }
+.sc-base .sc-tag { color: var(--yuno-blue-light); }
+.sc-aggressive .sc-tag { color: var(--accent-green); }
+.sc-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 42px; font-weight: 800; letter-spacing: -0.03em;
+  margin-bottom: 4px;
+}
+.sc-conservative .sc-num { color: var(--accent-red); }
+.sc-base .sc-num { color: var(--yuno-blue-light); }
+.sc-aggressive .sc-num { color: var(--accent-green); }
+.sc-sublabel {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 24px;
+}
+.sc-divider { height: 1px; background: var(--yuno-border); margin: 20px 0; }
+.sc-row {
+  display: flex; justify-content: space-between;
+  font-size: 12px; margin-bottom: 8px;
+}
+.sc-row span:first-child { color: var(--text-muted); }
+.sc-row span:last-child { color: var(--text-primary); font-weight: 500; }
+
+/* ─── TIMELINE ─── */
+.timeline { margin: 48px 0; position: relative; }
+.timeline::before {
+  content: ''; position: absolute; left: 20px; top: 0; bottom: 0;
+  width: 1px; background: linear-gradient(to bottom, var(--yuno-blue), transparent);
+}
+.tl-item {
+  display: flex; gap: 32px; margin-bottom: 40px; padding-left: 60px; position: relative;
+}
+.tl-dot {
+  position: absolute; left: 12px; top: 4px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--yuno-navy-card);
+  border: 2px solid var(--yuno-blue-light);
+  display: flex; align-items: center; justify-content: center;
+}
+.tl-dot::after {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--yuno-blue-light);
+}
+.tl-date {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--yuno-blue-light);
+  white-space: nowrap; min-width: 80px; padding-top: 2px;
+  letter-spacing: 0.05em;
+}
+.tl-content h4 {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 700; margin-bottom: 6px;
+}
+.tl-content p { font-size: 13px; color: var(--text-secondary); }
+
+/* ─── COMPARISON ─── */
+.compare-grid {
+  display: grid; grid-template-columns: 200px 1fr 1fr 1fr; gap: 1px;
+  background: var(--yuno-border); border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--yuno-border); margin: 32px 0;
+}
+.cg-header {
+  background: rgba(99,102,241,0.1); padding: 16px 20px;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  display: flex; align-items: center;
+}
+.cg-header.yuno-col { color: var(--yuno-blue-light); }
+.cg-cell {
+  background: var(--yuno-navy-card); padding: 16px 20px;
+  font-size: 13px; display: flex; align-items: center;
+}
+.cg-cell.row-label { color: var(--text-secondary); font-weight: 500; }
+.cg-cell.yuno-col { background: rgba(99,102,241,0.06); color: var(--text-primary); }
+.cg-cell.dlocal-col { color: var(--text-muted); }
+
+/* ─── RISK CARDS ─── */
+.risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 32px 0; }
+.risk-card {
+  border: 1px solid var(--yuno-border); border-radius: 10px; padding: 24px;
+  background: var(--yuno-navy-card);
+}
+.risk-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.risk-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+.risk-prob {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  padding: 4px 8px; border-radius: 4px;
+}
+.risk-prob.high { background: rgba(255,71,87,0.12); color: var(--accent-red); }
+.risk-prob.med { background: rgba(255,167,38,0.12); color: var(--accent-amber); }
+.risk-body { font-size: 13px; color: var(--text-secondary); }
+.risk-mitigation {
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--yuno-border);
+  font-size: 12px; color: var(--text-muted);
+}
+.risk-mitigation strong { color: var(--accent-green); font-weight: 500; }
+
+/* ─── MEMO ─── */
+.memo-wrap {
+  border: 1px solid var(--yuno-border-bright);
+  border-radius: 14px; overflow: hidden;
+  background: var(--yuno-navy-card);
+}
+.memo-header {
+  background: rgba(59,63,228,0.12);
+  padding: 28px 36px;
+  border-bottom: 1px solid var(--yuno-border);
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.memo-to { font-size: 13px; color: var(--text-secondary); line-height: 1.8; }
+.memo-to strong { color: var(--text-primary); }
+.memo-risk {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+}
+.memo-risk-badge {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  padding: 6px 14px; border-radius: 6px;
+  background: rgba(255,71,87,0.15); color: var(--accent-red);
+  border: 1px solid rgba(255,71,87,0.3);
+  letter-spacing: 0.08em;
+}
+.memo-body { padding: 36px; }
+.memo-section { margin-bottom: 40px; }
+.memo-section h3 {
+  font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--yuno-blue-light); margin-bottom: 16px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--yuno-border);
+}
+.memo-section p { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; }
+.decision-item {
+  display: flex; gap: 16px; padding: 16px 0;
+  border-bottom: 1px solid var(--yuno-border);
+}
+.decision-item:last-child { border-bottom: none; }
+.decision-num {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: rgba(99,102,241,0.2); color: var(--yuno-blue-light);
+  font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.decision-content h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.decision-content p { font-size: 12px; color: var(--text-muted); }
+
+/* ─── BIG STAT BLOCK ─── */
+.big-stat-row {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1px; background: var(--yuno-border);
+  border: 1px solid var(--yuno-border); border-radius: 12px; overflow: hidden;
+  margin: 32px 0;
+}
+.big-stat {
+  background: var(--yuno-navy-card); padding: 36px 32px;
+  text-align: center;
+}
+.big-stat-number {
+  font-family: 'Syne', sans-serif;
+  font-size: 52px; font-weight: 800; letter-spacing: -0.04em;
+  margin-bottom: 6px;
+}
+.big-stat-sub {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted);
+}
+
+/* ─── FOOTER ─── */
+footer {
+  padding: 60px 48px;
+  border-top: 1px solid var(--yuno-border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-logo {
+  font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800;
+}
+.footer-logo span { color: var(--yuno-blue-light); }
+.footer-meta {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  color: var(--text-muted); letter-spacing: 0.05em; text-align: right;
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  opacity: 0;
+  animation: fadeUp 0.7s ease forwards;
+}
+.d1 { animation-delay: 0.1s; }
+.d2 { animation-delay: 0.25s; }
+.d3 { animation-delay: 0.4s; }
+.d4 { animation-delay: 0.55s; }
+.d5 { animation-delay: 0.7s; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  nav { padding: 16px 24px; }
+  .nav-links { display: none; }
+  section, .hero { padding-left: 24px; padding-right: 24px; }
+  .cards-4 { grid-template-columns: 1fr 1fr; }
+  .scenarios { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+  .risk-grid { grid-template-columns: 1fr; }
+  .big-stat-row { grid-template-columns: 1fr; }
+  .compare-grid { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 16px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">yuno</div>
+  <ul class="nav-links">
+    <li><a href="#s1">01 · Account Health</a></li>
+    <li><a href="#s2">02 · Growth Strategy</a></li>
+    <li><a href="#s3">03 · Competitive</a></li>
+    <li><a href="#s4">04 · Internal Memo</a></li>
+  </ul>
+  <div class="nav-badge">⚠ High Churn Risk</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-eyebrow fade-up d1">Confidential · Account Strategy Package · February 2024</div>
+
+  <h1 class="hero-title fade-up d2">
+    VelocityPay:<br>
+    <em>Defend, Expand,</em><br>
+    Renew.
+  </h1>
+
+  <p class="hero-subtitle fade-up d3">
+    A comprehensive QBR, competitive defense, and growth strategy for Yuno's leadership review
+  </p>
+
+  <div class="hero-stats fade-up d4">
+    <div>
+      <div class="hero-stat-val">$421K</div>
+      <div class="hero-stat-lbl">Monthly Revenue</div>
+    </div>
+    <div>
+      <div class="hero-stat-val">$102.2M</div>
+      <div class="hero-stat-lbl">Monthly TPV</div>
+    </div>
+    <div>
+      <div class="hero-stat-val red">60–65%</div>
+      <div class="hero-stat-lbl">Churn Risk (no action)</div>
+    </div>
+    <div>
+      <div class="hero-stat-val green">$6.34M</div>
+      <div class="hero-stat-lbl">ARR Target — Full Plan</div>
+    </div>
+  </div>
+
+  <div class="hero-scroll fade-up d5">Scroll</div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SECTION 1: ACCOUNT HEALTH -->
+<section id="s1">
+  <div class="section-label">01 · For VelocityPay Leadership</div>
+  <h2 class="section-title">Account Health Assessment<br>&amp; QBR Narrative</h2>
+  <p class="section-desc">A data-driven review of current performance — designed for executive presentation at the QBR</p>
+
+  <!-- 4 KPI Cards -->
+  <div class="cards-4" style="margin-bottom:48px;">
+    <div class="card">
+      <div class="card-icon red">⚠</div>
+      <div class="card-num red">76.4%</div>
+      <div class="card-label">MX Card Approval</div>
+      <div class="card-body">Declined 4.8pp from 81.2% in Aug 2023. $360K/month failing. Below LATAM median of 79–83%.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon blue">$</div>
+      <div class="card-num blue">$421K</div>
+      <div class="card-label">Monthly Revenue</div>
+      <div class="card-body">$413.1K take rates + $8K platform fee. Largest LATAM account by TPV. Path to $6.7M ARR entering 2025.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon blue">↑</div>
+      <div class="card-num" style="color:var(--text-primary)">$102.2M</div>
+      <div class="card-label">Monthly TPV</div>
+      <div class="card-body">Brazil PIX: $52.3M · Cards: $21.4M · SPEI MX: $18.7M · Argentina: $7.6M</div>
+    </div>
+    <div class="card">
+      <div class="card-icon green">✓</div>
+      <div class="card-num green">98.7%</div>
+      <div class="card-label">PIX Success Rate</div>
+      <div class="card-body">Top decile vs LATAM benchmark (median 94.2%). Direct Banco Central connectivity. Sub-3s SLA.</div>
+    </div>
+  </div>
+
+  <!-- What's Working -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:24px;letter-spacing:-0.01em;">What's Working</h3>
+  <div class="tbl-wrap" style="margin-bottom:48px;">
+    <table>
+      <thead>
+        <tr>
+          <th>Payment Rail</th><th>Monthly TPV</th><th>Revenue</th><th>Success Rate</th><th>vs. Benchmark</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Brazil PIX</td><td>$52.3M</td><td>$130.8K (0.25%)</td><td>98.7%</td><td>Median: 94.2%</td><td><span class="tag tag-green">Top Decile</span></td></tr>
+        <tr><td>Card Volume</td><td>$21.4M</td><td>$181.9K (0.85%)</td><td>—</td><td>Rate: 0.85% vs 1.0–1.2%</td><td><span class="tag tag-green">+18% QoQ</span></td></tr>
+        <tr><td>SPEI Mexico</td><td>$18.7M</td><td>$74.8K (0.40%)</td><td>96.2%</td><td>Median: 93.8%</td><td><span class="tag tag-green">Above Median</span></td></tr>
+        <tr><td>Argentina Transfers</td><td>$7.6M</td><td>$38.0K (0.50%)</td><td>—</td><td>Peers exiting market</td><td><span class="tag tag-blue">Resilient</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Performance Gaps -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:24px;letter-spacing:-0.01em;">Performance Gaps</h3>
+  <div class="two-col" style="margin-top:0;">
+    <div class="two-col-block">
+      <h4 style="color:var(--accent-red)">⚠ Gap 1: MX Card Approval Rate</h4>
+      <ul>
+        <li><strong>Aug 2023</strong> <span>81.2%</span></li>
+        <li><strong>Dec 2023</strong> <span style="color:var(--accent-red)">76.4% (−4.8pp)</span></li>
+        <li><strong>Failing volume</strong> <span>$360K/month</span></li>
+        <li><strong>Revenue impact</strong> <span style="color:var(--accent-red)">−$9K/mo / −$108K/yr</span></li>
+        <li><strong>LATAM median</strong> <span>79–83%</span></li>
+      </ul>
+    </div>
+    <div class="two-col-block">
+      <h4 style="color:var(--accent-amber)">→ Root Cause Hypotheses</h4>
+      <ul>
+        <li><strong>H1 — Routing Change (55%)</strong><span>Sep 2023 Mercado Pago deprecation. Replacement acquirers lower on intl/prepaid BINs.</span></li>
+        <li><strong>H2 — Issuer Tightening (35%)</strong><span>Q4 2023 Banamex/BBVA MX on MCCs 5734, 7372.</span></li>
+        <li><strong>H3 — CNBV 3DS (10%)</strong><span>Low probability — would be platform-wide.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Benchmarks Table -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin:48px 0 24px;letter-spacing:-0.01em;">LATAM Industry Benchmarks</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Metric</th><th>VelocityPay</th><th>LATAM Median</th><th>Yuno Top Decile</th><th>Status</th><th>Priority</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Brazil PIX success rate</td><td>98.7%</td><td>94.2%</td><td>98.5%+</td><td><span class="tag tag-green">Excellent</span></td><td>Maintain</td></tr>
+        <tr><td>SPEI success rate</td><td>96.2%</td><td>93.8%</td><td>96.5%+</td><td><span class="tag tag-green">Above median</span></td><td>Monitor</td></tr>
+        <tr><td>Mexico card approval</td><td style="color:var(--accent-red)">76.4%</td><td>79–83%</td><td>84%+</td><td><span class="tag tag-red">Below median</span></td><td><strong style="color:var(--accent-red)">URGENT FIX</strong></td></tr>
+        <tr><td>Platform uptime</td><td>99.94%</td><td>99.7%</td><td>99.95%+</td><td><span class="tag tag-green">Near top decile</span></td><td>Maintain</td></tr>
+        <tr><td>Settlement T+0 (PIX)</td><td>✅ Yes</td><td>60% of providers</td><td>✅ Yes</td><td><span class="tag tag-blue">Differentiator</span></td><td>Promote</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;letter-spacing:0.04em;">Source: Banco Central do Brasil, CNBV Mexico 2023, Yuno internal benchmarks Q4 2023. Account Risk Level: <span style="color:var(--accent-red);font-weight:700;">🔴 HIGH</span></p>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SECTION 2: GROWTH STRATEGY -->
+<section id="s2">
+  <div class="section-label">02 · Internal + Shared with VelocityPay</div>
+  <h2 class="section-title">Growth Strategy<br>&amp; Financial Model</h2>
+  <p class="section-desc">Three expansion opportunities quantified across conservative, base, and aggressive scenarios</p>
+
+  <!-- Growth items -->
+  <div style="display:flex;flex-direction:column;gap:2px;margin-bottom:48px;">
+    <div style="background:var(--yuno-navy-card);border:1px solid var(--yuno-border);border-radius:10px;padding:28px 32px;display:grid;grid-template-columns:200px 1fr;gap:32px;align-items:start;">
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--yuno-blue-light);margin-bottom:8px;">Priority 1</div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:4px;">Colombia PSE</div>
+        <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);">Go-live: Apr 30, 2024</div>
+      </div>
+      <div style="font-size:13px;color:var(--text-secondary);">PSE is Colombia's dominant online bank transfer rail — 78% of e-commerce transactions (ACH Colombia, 2023). Market size: $18B annual e-commerce TPV. Yuno has native PSE integration live. Incremental ARR: <strong style="color:var(--text-primary)">$612K–$918K</strong>. VelocityPay processes ~$47M/month in Colombian corridors today.</div>
+    </div>
+    <div style="background:var(--yuno-navy-card);border:1px solid var(--yuno-border-bright);border-radius:10px;padding:28px 32px;display:grid;grid-template-columns:200px 1fr;gap:32px;align-items:start;">
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-green);margin-bottom:8px;">🔒 Exclusive</div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:4px;">Chile Webpay + TEF</div>
+        <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);">Go-live: May 31, 2024</div>
+      </div>
+      <div style="font-size:13px;color:var(--text-secondary);">Webpay controls 65%+ of Chile online payments (Transbank 2023). Chilean e-commerce: $9.2B annually, growing 22% YoY. <strong style="color:var(--accent-green)">CRITICAL MOAT: dLocal has NO Webpay integration in production</strong> — Yuno is the only orchestrator with live Transbank access. Incremental ARR: <strong style="color:var(--text-primary)">$450K–$756K</strong>.</div>
+    </div>
+    <div style="background:var(--yuno-navy-card);border:1px solid var(--yuno-border);border-radius:10px;padding:28px 32px;display:grid;grid-template-columns:200px 1fr;gap:32px;align-items:start;">
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-amber);margin-bottom:8px;">Upsell</div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:4px;">Mexico Routing Pack</div>
+        <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);">Conekta + ML routing</div>
+      </div>
+      <div style="font-size:13px;color:var(--text-secondary);">Conekta integration + ML routing engine targeting 82%+ approval rate SLA (currently 76.4%). Incremental ARR: <strong style="color:var(--text-primary)">$72K</strong>. Resolves the #1 account risk simultaneously — turns the performance gap into a paid upsell.</div>
+    </div>
+  </div>
+
+  <!-- 3 Scenarios -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px;letter-spacing:-0.01em;">3-Scenario Revenue Model</h3>
+  <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;font-family:'DM Mono',monospace;letter-spacing:0.04em;">Yuno incremental ARR · VelocityPay payment volume unlocked · Explicit assumptions below</p>
+  <div class="scenarios">
+    <div class="scenario-card sc-conservative">
+      <div class="sc-tag">Conservative</div>
+      <div class="sc-num">+$1.12M</div>
+      <div class="sc-sublabel">Yuno Incremental ARR</div>
+      <div class="sc-divider"></div>
+      <div class="sc-row"><span>VelocityPay unlocks</span><span>~$47M TPV/mo</span></div>
+      <div class="sc-row"><span>Colombia PSE ARR</span><span>$612K</span></div>
+      <div class="sc-row"><span>Chile Webpay ARR</span><span>$450K</span></div>
+      <div class="sc-row"><span>MX Routing ARR</span><span>$60K</span></div>
+      <div class="sc-divider"></div>
+      <div style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;line-height:1.8;">30% vol share · 6-month ramp · PSE 0.40% / Webpay 0.50%</div>
+    </div>
+    <div class="scenario-card sc-base">
+      <div class="sc-tag">⭐ Base Case</div>
+      <div class="sc-num">+$1.45M</div>
+      <div class="sc-sublabel">Yuno Incremental ARR</div>
+      <div class="sc-divider"></div>
+      <div class="sc-row"><span>VelocityPay unlocks</span><span>~$63M TPV/mo</span></div>
+      <div class="sc-row"><span>Colombia PSE ARR</span><span>$765K</span></div>
+      <div class="sc-row"><span>Chile Webpay ARR</span><span>$612K</span></div>
+      <div class="sc-row"><span>MX Routing ARR</span><span>$72K</span></div>
+      <div class="sc-row"><span>MR Revenue Recovery</span><span style="color:var(--accent-green)">+$216K/yr</span></div>
+      <div class="sc-divider"></div>
+      <div style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;line-height:1.8;">40% vol share · 4-month ramp · 3pp approval improvement</div>
+    </div>
+    <div class="scenario-card sc-aggressive">
+      <div class="sc-tag">Aggressive</div>
+      <div class="sc-num">+$1.76M</div>
+      <div class="sc-sublabel">Yuno Incremental ARR</div>
+      <div class="sc-divider"></div>
+      <div class="sc-row"><span>VelocityPay unlocks</span><span>~$80M TPV/mo</span></div>
+      <div class="sc-row"><span>Colombia PSE ARR</span><span>$918K</span></div>
+      <div class="sc-row"><span>Chile Webpay ARR</span><span>$756K</span></div>
+      <div class="sc-row"><span>MX Routing ARR</span><span>$84K</span></div>
+      <div class="sc-row"><span>MR Revenue Recovery</span><span style="color:var(--accent-green)">+$360K/yr</span></div>
+      <div class="sc-divider"></div>
+      <div style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;line-height:1.8;">50% vol share · 3-month ramp · Conekta + ML routing live</div>
+    </div>
+  </div>
+
+  <div class="big-stat-row">
+    <div class="big-stat">
+      <div class="big-stat-number" style="color:var(--yuno-blue-light);">$4.56M</div>
+      <div class="big-stat-sub">Retained ARR after concession</div>
+    </div>
+    <div class="big-stat">
+      <div class="big-stat-number" style="color:var(--accent-green);">$6.34M</div>
+      <div class="big-stat-sub">Full plan ARR target by end 2024</div>
+    </div>
+    <div class="big-stat">
+      <div class="big-stat-number" style="color:var(--accent-amber);">10.3x</div>
+      <div class="big-stat-sub">ROI on $437K concession — Year 1</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SECTION 3: COMPETITIVE RESPONSE -->
+<section id="s3">
+  <div class="section-label">03 · Confidential / Internal</div>
+  <h2 class="section-title">Competitive Response<br>&amp; Retention Strategy</h2>
+  <p class="section-desc">Point-by-point response to dLocal's proposal — and the 90-day defense plan</p>
+
+  <div class="alert alert-red">
+    <div class="alert-title">⚠ The Threat in Plain Terms</div>
+    <p>dLocal is offering VelocityPay an estimated $598K in claimed annual savings. The CFO has noticed. Our job: reframe the decision from "price comparison" to "risk-adjusted total value over 24 months."</p>
+  </div>
+
+  <!-- Comparison grid -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin:40px 0 20px;letter-spacing:-0.01em;">dLocal vs. Yuno: Point-by-Point</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Dimension</th><th>dLocal Offer</th><th>Yuno Current</th><th>Yuno Counter-Offer</th><th>Verdict</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Cards (blended)</td><td>0.62%</td><td>0.85%</td><td style="color:var(--accent-green)">0.72%</td><td><span class="tag tag-amber">Gap closed 62%</span></td></tr>
+        <tr><td>SPEI Mexico</td><td>0.32%</td><td>0.40%</td><td style="color:var(--accent-green)">0.37%</td><td><span class="tag tag-amber">Gap closed 38%</span></td></tr>
+        <tr><td>Platform fee</td><td>$0</td><td>$8,000/mo</td><td style="color:var(--accent-green)">$6,500/mo</td><td><span class="tag tag-amber">Reduced</span></td></tr>
+        <tr><td>Brazil PIX (98.7%)</td><td>~95–96% success</td><td style="color:var(--accent-green)">98.7% · Direct BC</td><td style="color:var(--accent-green)">98.7% · Top Decile</td><td><span class="tag tag-green">Yuno wins</span></td></tr>
+        <tr><td>Chile Webpay</td><td style="color:var(--accent-red)">❌ Not available</td><td style="color:var(--accent-green)">✅ Live production</td><td style="color:var(--accent-green)">✅ Go-live May 31</td><td><span class="tag tag-green">Exclusive moat</span></td></tr>
+        <tr><td>Annual concession</td><td colspan="2" style="text-align:center;color:var(--text-muted);">—</td><td style="color:var(--accent-red)">−$437K/yr</td><td><span class="tag tag-blue">10.3x ROI</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Switching cost -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin:48px 0 20px;letter-spacing:-0.01em;">Switching Cost Analysis — The Hidden Cost</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Cost Item</th><th>Estimate</th><th>Basis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Engineering re-integration</td><td style="color:var(--accent-red)">$150K–$300K</td><td>3–6 months, 2 senior engineers @ $35K/mo</td></tr>
+        <tr><td>PIX approval degradation</td><td style="color:var(--accent-red)">$780K/yr</td><td>98.7% → 95–96% on $52.3M/mo PIX volume</td></tr>
+        <tr><td>MX routing regression</td><td style="color:var(--accent-red)">$108K/yr</td><td>Additional losses on already-declining 76.4%</td></tr>
+        <tr><td>QA + certification</td><td style="color:var(--accent-red)">$40K–$60K</td><td>4–6 weeks QA team across 4 markets</td></tr>
+        <tr><td>Peru launch delay (no dLocal)</td><td style="color:var(--accent-red)">$150K–$300K</td><td>Lost first-mover revenue; dLocal has no Peru</td></tr>
+        <tr><td><strong>Total switching cost</strong></td><td><strong style="color:var(--accent-red)">$1.2M–$1.8M</strong></td><td>One-time Year 1 impact</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="alert alert-blue">
+    <div class="alert-title">💡 The Math That Matters</div>
+    <p>dLocal claims $598K/year in savings. Total switching cost: $1.2M–$1.8M in Year 1. Break-even on dLocal savings: <strong>2–3 years</strong>. The math does not justify switching — especially during VelocityPay's highest-growth phase.</p>
+  </div>
+
+  <!-- 90 day plan -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin:48px 0 24px;letter-spacing:-0.01em;">90-Day Action Plan</h3>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-date">Feb 28</div>
+      <div class="tl-content">
+        <h4>Pricing Approval</h4>
+        <p>VP Revenue approves counter-offer: Cards 0.72%, SPEI 0.37%, $6,500 platform. Annual concession: $437,400. <strong style="color:var(--accent-red)">URGENT</strong></p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-date">Mar 5</div>
+      <div class="tl-content">
+        <h4>Assign Executive Sponsor</h4>
+        <p>CEO or VP Revenue to attend VelocityPay QBR. dLocal brought C-suite — we must match that signal. <strong style="color:var(--accent-red)">URGENT</strong></p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-date">Mar 10</div>
+      <div class="tl-content">
+        <h4>Deliver Mexico BIN Analysis</h4>
+        <p>Data team delivers card approval breakdown by acquirer + BIN range Sep–Dec 2023. Credibility restoration with VelocityPay CTO.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-date">Mar 15</div>
+      <div class="tl-content">
+        <h4>Engineering Kickoff — Colombia + Chile + Mexico</h4>
+        <p>3 engineers allocated: Colombia PSE (target Apr 30), Chile Webpay (target May 31), Conekta routing (target Apr 15). Hard constraint for go-live dates.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-date">Apr 30</div>
+      <div class="tl-content">
+        <h4>Colombia PSE Go-Live</h4>
+        <p>First PSE transaction processed. Unlocks $612K–$918K incremental ARR. Demonstrates Yuno's expansion velocity to VelocityPay leadership.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-date">May 31</div>
+      <div class="tl-content">
+        <h4>Chile Webpay + Contract Signed</h4>
+        <p>Webpay + TEF live. 18-month contract executed. Mexico card approval rate confirmed ≥82%. Total ARR trajectory: $6.34M+.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Risk Register -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin:48px 0 24px;letter-spacing:-0.01em;">Risk Register</h3>
+  <div class="risk-grid">
+    <div class="risk-card">
+      <div class="risk-header">
+        <div class="risk-title">dLocal wins despite counter-offer</div>
+        <div class="risk-prob high">15–20%</div>
+      </div>
+      <div class="risk-body">Impact: −$5M ARR — largest single LATAM loss in Yuno history.</div>
+      <div class="risk-mitigation"><strong>Mitigation:</strong> Emphasize Chile Webpay exclusivity (dLocal cannot match). Fallback pricing if needed. Colombia/Chile as future anchor.</div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-header">
+        <div class="risk-title">Colombia go-live slips past Apr 30</div>
+        <div class="risk-prob med">30%</div>
+      </div>
+      <div class="risk-body">Impact: −$150–225K opportunity cost. Engineering must start Mar 15.</div>
+      <div class="risk-mitigation"><strong>Mitigation:</strong> Engineering allocation confirmed by Mar 1. Daily standups. Transbank pre-engaged.</div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-header">
+        <div class="risk-title">MX approval rate doesn't hit 82%</div>
+        <div class="risk-prob med">20%</div>
+      </div>
+      <div class="risk-body">Impact: Credibility damage, SLA breach. Conservative 82%+ SLA with checkpoints.</div>
+      <div class="risk-mitigation"><strong>Mitigation:</strong> Refund mechanism if target missed after 8 weeks. Diagnostic checkpoints at 30 + 60 days.</div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-header">
+        <div class="risk-title">CFO escalates before exec engagement</div>
+        <div class="risk-prob high">25%</div>
+      </div>
+      <div class="risk-body">Impact: Decision made without Yuno C-suite in room.</div>
+      <div class="risk-mitigation"><strong>Mitigation:</strong> Accelerate exec sponsor assignment THIS WEEK. CEO or VP Revenue outreach to CFO directly.</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SECTION 4: INTERNAL MEMO -->
+<section id="s4">
+  <div class="section-label">04 · Confidential Internal Memo</div>
+  <h2 class="section-title">Internal Stakeholder Memo</h2>
+  <p class="section-desc">To VP of Account Management — situation, resources needed, and honest risk assessment</p>
+
+  <div class="memo-wrap">
+    <div class="memo-header">
+      <div class="memo-to">
+        <strong>To:</strong> VP, Account Management<br>
+        <strong>From:</strong> Account Team<br>
+        <strong>Date:</strong> February 2024<br>
+        <strong>Re:</strong> VelocityPay — Strategic Account Risk &amp; Action Plan
+      </div>
+      <div class="memo-risk">
+        <div class="memo-risk-badge">🔴 Risk Level: HIGH</div>
+        <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);text-align:right;">Churn w/o action: 60–65%<br>Churn with plan: 15–20%</div>
+      </div>
+    </div>
+
+    <div class="memo-body">
+      <div class="memo-section">
+        <h3>Situation Summary</h3>
+        <p>$5M ARR — largest single LATAM account. Active dLocal proposal at C-suite level. CFO underquoted savings at $150K (actual gap: ~$598K/yr — they know more than they're saying). Mexico card approval declining 4 months with no RCA communicated to the client. Zero executive relationship on our side. Month-to-month contract = zero switching friction.</p>
+        <p>Every week without action increases churn probability. Sofia Morales (Payments Lead) wants to stay. The CFO does not yet.</p>
+      </div>
+
+      <div class="memo-section">
+        <h3>Churn Probability Assessment</h3>
+        <div class="two-col" style="margin:0;">
+          <div class="two-col-block">
+            <h4 style="color:var(--accent-red)">Without Full Plan: 60–65%</h4>
+            <p style="font-size:13px;color:var(--text-secondary);">HIGH confidence. Active CFO-level proposal, unresolved Mexico issue (4 months), no executive relationship, M2M contract = zero friction to leave. dLocal proposal is at C-suite — we have no equivalent presence.</p>
+            <p style="font-size:11px;color:var(--text-muted);margin-top:12px;font-family:'DM Mono',monospace;">Outcome: −$5M ARR + loss of flagship LATAM reference account + market signal we're vulnerable on pricing.</p>
+          </div>
+          <div class="two-col-block">
+            <h4 style="color:var(--accent-green)">With Full Plan: 15–20%</h4>
+            <p style="font-size:13px;color:var(--text-secondary);">MEDIUM-HIGH confidence — contingent on engineering delivery speed and exec engagement this week. Key uncertainty: whether CFO escalates before we land the exec sponsor. Confidence level on estimates: <strong style="color:var(--text-primary)">75%</strong>.</p>
+            <p style="font-size:11px;color:var(--text-muted);margin-top:12px;font-family:'DM Mono',monospace;">Outcome: $4.56M retained + path to $6.34M ARR by end 2024. 10.3x ROI on $437K concession.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="memo-section">
+        <h3>Three Decisions Required Within 5 Business Days</h3>
+        <div class="decision-item">
+          <div class="decision-num">1</div>
+          <div class="decision-content">
+            <h4>Approve Counter-Offer Pricing</h4>
+            <p>Cards 0.72%, SPEI 0.37%, $6,500 platform fee. Annual concession: $437,400. Justified by retention of $5M ARR and path to $6.34M. Cheapest CAC in Yuno LATAM history.</p>
+          </div>
+        </div>
+        <div class="decision-item">
+          <div class="decision-num">2</div>
+          <div class="decision-content">
+            <h4>Assign Executive Sponsor Immediately</h4>
+            <p>CEO or VP Revenue to attend VelocityPay QBR. dLocal brought their C-suite. We must match that signal or the CFO will interpret our absence as disinterest.</p>
+          </div>
+        </div>
+        <div class="decision-item">
+          <div class="decision-num">3</div>
+          <div class="decision-content">
+            <h4>Allocate 3 Engineers by March 15</h4>
+            <p>1 for Colombia PSE (Apr 30 go-live), 1 for Chile Webpay (May 31), 1 for Mexico Conekta routing (Apr 15). Without this, go-live dates slip and the competitive argument collapses.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="memo-section">
+        <h3>90-Day Milestones</h3>
+        <div class="tbl-wrap" style="margin:0;">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Action</th><th>Owner</th><th>Impact</th><th>Priority</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Feb 28</td><td>Approve counter-offer pricing</td><td>VP Revenue</td><td>$437K concession → $4.56M retained</td><td><span class="tag tag-red">🔴 URGENT</span></td></tr>
+              <tr><td>Mar 5</td><td>Assign exec sponsor (CEO/VP Revenue)</td><td>CEO</td><td>Match dLocal C-suite signal</td><td><span class="tag tag-red">🔴 URGENT</span></td></tr>
+              <tr><td>Mar 10</td><td>Deliver Mexico BIN analysis to VelocityPay</td><td>Data + Account Team</td><td>Credibility restoration</td><td><span class="tag tag-amber">🟠 HIGH</span></td></tr>
+              <tr><td>Mar 15</td><td>Kickoff Colombia + Chile + Mexico engineering</td><td>Eng Team (3 engineers)</td><td>Hit Apr 30 / May 31 go-lives</td><td><span class="tag tag-amber">🟠 HIGH</span></td></tr>
+              <tr><td>Apr 30</td><td>Colombia PSE go-live</td><td>Engineering</td><td>+$612K–$918K ARR unlocked</td><td><span class="tag tag-green">Target</span></td></tr>
+              <tr><td>May 31</td><td>Chile Webpay + 18-mo contract signed</td><td>Eng + Legal + Revenue</td><td>$6.34M ARR trajectory confirmed</td><td><span class="tag tag-green">Target</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="alert alert-blue" style="margin-bottom:0;">
+        <div class="alert-title">Recommendation: Approve this plan in full this week.</div>
+        <p>The risk of inaction (60–65% churn) far exceeds the risk of execution. The $437K concession is an investment with a 10.3x return. The Colombia/Chile expansion — available only through Yuno — is the deal-maker. Execute the plan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">yuno</div>
+  <div class="footer-meta">
+    Prepared by Yuno Account Team · February 2024<br>
+    Confidential — Internal Use Only
+  </div>
+</footer>
+
+<script>
+// Intersection Observer for scroll animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.tbl-wrap, .cards-4, .scenarios, .memo-wrap, .risk-grid, .two-col, .alert, .timeline, .big-stat-row').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
